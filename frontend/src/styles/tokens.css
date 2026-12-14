@@ -1,0 +1,59 @@
+/* ============================================
+   TOKENS DE DISEÑO
+   Todos los valores visuales de la app viven acá.
+   Los componentes NUNCA usan colores sueltos: usan estas variables.
+   ============================================ */
+
+:root {
+  /* ---------- Colores: tema oscuro (por defecto) ---------- */
+  --bg: #0e1014;            /* fondo de la página */
+  --surface: #161920;       /* tarjetas y paneles */
+  --surface-sunken: #0e1014;/* cajas "hundidas" dentro de una tarjeta */
+  --border: #242833;        /* bordes de tarjetas */
+  --border-strong: #2e3441; /* bordes de inputs y botones */
+  --text: #e8ecf1;          /* texto principal */
+  --text-muted: #9aa4b2;    /* texto secundario, etiquetas */
+  --accent: #5eb8e8;        /* barras y detalles neutros */
+    /* Multiplicadores de daño */
+  --mult-x4: #ff6b6b;
+  --mult-x2: #ffa36b;
+  --mult-half: #7dd3a8;
+  --mult-quarter: #4fc3a1;
+  --mult-zero: #8ab4f8;
+
+  /* ---------- Tipografía ---------- */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* ---------- Espaciado (escala de 4px) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* ---------- Bordes redondeados ---------- */
+  --radius-sm: 6px;   /* chips, botones chicos */
+  --radius-md: 8px;   /* inputs, botones */
+  --radius-lg: 12px;  /* tarjetas */
+}
+
+/* ---------- Tema claro ---------- */
+/* Solo redefinimos los colores: tipografía, espacios y radios no cambian */
+:root[data-theme='light'] {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-sunken: #f4f5f7;
+  --border: #e2e5ea;
+  --border-strong: #cfd4dc;
+  --text: #14171c;
+  --text-muted: #5b6472;
+  --accent: #2b8fc4;
+  --mult-x4: #c92a2a;
+  --mult-x2: #c2410c;
+  --mult-half: #2f855a;
+  --mult-quarter: #22764f;
+  --mult-zero: #2563eb;
+}

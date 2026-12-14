@@ -1,183 +1,181 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useId } from "react";
 import { searchPokemon, getPokemonDetails } from '../services/pokemonService'
-import LoadingSpinner from './LoadingSpinner'
+import { formatName, formatPokedexNumber } from "../utils/format";
 import './SearchBar.css'
 
 /**
- * Componente de búsqueda con autocompletado
- * 
- * ¿Qué hace?
- * - Muestra un input de búsqueda
- * - Mientras escribes, busca pokémon que coincidan
- * - Muestra sugerencias en un dropdown
- * - Al hacer click en una sugerencia, obtiene los detalles completos
- * - Envía esos detalles al componente padre mediante onSelectPokemon
+ * Buscador con autocompletado
+ * Se puede usar con mouse o teclado
  */
 
-function SearchBar({ onSelectPokemon }) {
-  // ============================================
-  // ESTADO DEL COMPONENTE
-  // ============================================
-
-  const [searchTerm, setSearchTerm] = useState('') //Lo que el usuario escribe
-  const [suggestions, setSuggestions] = useState([]) //Lista de sugerencias
-  const [showSuggestions, setShowSuggestions] = useState(false) //Mostrar/ocultar sugerencias
+function SearchBar({onSelectPokemon}) {
+  const [searchTerm, setSearchTerm] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
   const [isLoading, setIsLoading] = useState(false)
-  const justSelectedRef = useRef(false) //Bandera para evitar búsqueda después de selección (usa ref en lugar de estado)
+  const [error, setError] = useState(null)
 
-  // ============================================
-  // EFECTO: BÚSQUEDA CON DEBOUNCE
-  // ============================================
-  
-  /**
-   * ¿Qué es debounce?
-   * Es una técnica para NO hacer una petición por cada tecla que el usuario presiona.
-   * 
-   * Sin debounce:
-   * Usuario escribe "pikachu" → 7 peticiones (p, pi, pik, pika, pikac, pikach, pikachu)
-   * 
-   * Con debounce:
-   * Esperamos 300ms después de que el usuario DEJA de escribir → 1 petición
-   */
+  const justSelectedRef = useRef(false)
+  const inputRef = useRef(null)
+  const listboxId = useId()
 
+  //Busqueda con debounce: espera 300ms despues de la ultima tecla
   useEffect(() => {
-    //Si acabamos de seleccionar un pokémon, no buscar
-    if (justSelectedRef.current) {
+    if(justSelectedRef.current) {
       justSelectedRef.current = false
       return
     }
 
-    //Si escribió menos de 2 caracteres, no buscar
-    if (searchTerm.length < 2) {
+    if(searchTerm.length < 2) {
       setSuggestions([])
-      setShowSuggestions(false)
+      setIsOpen(false)
       return
     }
 
-    //Esperar 300ms después de que el usuario deja de escribir
     const timeoutId = setTimeout(async () => {
       try {
-        setIsLoading(true);
-
-        //Hacer la búsqueda
-        const results = await searchPokemon(searchTerm);
-
-        setSuggestions(results);
-        setShowSuggestions(true);
-
-      } catch (error) {
-        console.error('Error en búsqueda:', error);
-        setSuggestions([]);
+        setIsLoading(true)
+        setError(null)
+        const results = await searchPokemon(searchTerm)
+        setSuggestions(results)
+        setActiveIndex(-1)
+        setIsOpen(true)
+      } catch {
+        setSuggestions([])
+        setError('No se pudo buscar. Revisa tu conexión e intenta de nuevo.')
       } finally {
-        setIsLoading(false);
+        setIsLoading(false)
       }
-    }, 300);  //300ms de delay
+    }, 300)
 
-    //Cleanup: Si el usuario sigue escribiendo, cancelar el timeout anterior
-    return () => clearTimeout(timeoutId);
+    return () => clearTimeout(timeoutId)
+  }, [searchTerm])
 
-  }, [searchTerm]);  //Se ejecuta cada vez que searchTerm cambia
+  //Atajo Ctrl K (Cmd K en Mac) para enfocar la searchbar desde cualquier lado
 
-  // ============================================
-  // MANEJADORES DE EVENTOS
-  // ============================================
-  
-  /**
-   * Cuando el usuario selecciona un pokémon de las sugerencias
-   */
-  const handleSelectPokemon = async (pokemonName) => {
+  useEffect(() => {
+    const handleShortcut = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+        e.preventDefault()
+        inputRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [])
+
+  const selectPokemon = async (pokemonName) => {
+    justSelectedRef.current = true
+    setSearchTerm(formatName(pokemonName))
+    setIsOpen(false)
+    setSuggestions([])
+    setActiveIndex(-1)
+
     try {
-      //Marcar que acabamos de seleccionar para evitar que el useEffect busque
-      justSelectedRef.current = true
-
-      //Actualiza el input con el nombre seleccionado
-      setSearchTerm(pokemonName)
-
-      //Oculta las sugerencias
-      setShowSuggestions(false)
-
-      //Limpiar las sugerencias para evitar que se vuelvan a mostrar
-      setSuggestions([])
-
-      //Obtener los detalles completos del pokemon
       setIsLoading(true)
+      setError(null)
       const pokemonDetails = await getPokemonDetails(pokemonName)
-
-      //Enviar los detalles al componente padre (App.jsx)
       onSelectPokemon(pokemonDetails)
-    } catch (error) {
-      console.error('Error obteniendo detalles:', error)
-      alert('Error al cargar el pokémon. Intenta de nuevo.')
+    } catch {
+      setError('No se pudo cargar el Pokémon. Intenta de nuevo.')
     } finally {
       setIsLoading(false)
     }
   }
 
-  /**
-   * Cuando el usuario hace click en el input
-   */
-  const handleInputFocus = () => {
-    // Si hay sugerencias, mostrarlas
-    if (suggestions.length > 0) {
-      setShowSuggestions(true);
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      setIsOpen(false)
+      return
     }
-  };
 
-  /**
-   * Cuando el usuario presiona Enter en el input
-   */
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && suggestions.length > 0) {
-      //Seleccionar la primera sugerencia
-      handleSelectPokemon(suggestions[0].name)
+    if (!isOpen || suggestions.length === 0) return
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActiveIndex((prev) => (prev + 1) % suggestions.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1))
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      const chosen = suggestions[activeIndex] ?? suggestions[0]
+      selectPokemon(chosen.name)
     }
   }
 
-  // ============================================
-  // RENDERIZADO
-  // ============================================
+  const showNoResults = isOpen && !isLoading && suggestions.length === 0 && searchTerm.length >= 2
+
 
   return (
-    <div className="search-container">
-      <div className="search-input-wrapper">
-        <input 
-        type="text"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        onFocus={handleInputFocus}
-        onKeyPress={handleKeyPress}
-        placeholder="Buscar Pokémon..."
-        className="search-input"
+    <div className="search">
+      <label htmlFor={`${listboxId}-input`} className="visually-hidden">
+        Buscar Pokémon
+      </label>
+
+      <div className="search__field">
+        <svg className="search__icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+
+        <input
+          ref={inputRef}
+          id={`${listboxId}-input`} 
+          type="text"
+          className="search__input"
+          placeholder="Buscar Pokémon..."
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={isOpen}
+          aria-controls={listboxId}
+          aria-autocomplete="list"
+          aria-activedescendant={activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined}
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          onFocus={() => suggestions.length > 0 && setIsOpen(true)}
+          onBlur={() => setIsOpen(false)}
+          onKeyDown={handleKeyDown}
         />
 
-        {/*Indicador de carga*/}
-        {isLoading && (
-          <div className="search-loading">
-            <LoadingSpinner size="medium" />
-          </div>
+        {isLoading ? (
+          <span className="search__spinner" role="status" aria-label="Buscando"/>
+        ) : (
+          <kbd className="search__shortcut">Ctrl K</kbd>
         )}
       </div>
 
-      {/* Dropdown de sugerencias */}
-      {showSuggestions && suggestions.length > 0 && (
-        <ul className="suggestions-list">
-          {suggestions.map((pokemon) => (
-            <li key={pokemon.pokedexNumber} onClick={() => handleSelectPokemon(pokemon.name)} className="suggestion-item">
-              <img src={pokemon.sprite} alt={pokemon.name} className="suggestion-sprite" />
-              <div className="suggestion-info">
-                <span className="suggestion-number">#{pokemon.pokedexNumber}</span>
-                <span className="suggestion-name">{pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)}</span>
-              </div>
+      {isOpen && suggestions.length > 0 && (
+        <ul id={listboxId} role="listbox" className="search__list">
+          {suggestions.map((pokemon, index) => (
+            <li
+              key={pokemon.pokedexNumber}
+              id={`${listboxId}-option-${index}`}
+              role="option"
+              aria-selected={index === activeIndex}
+              className="search__option"
+              onMouseDown={(e) => e.preventDefault()}
+              onMouseEnter={() => setActiveIndex(index)}
+              onClick={() => selectPokemon(pokemon.name)}
+            >
+              <img src={pokemon.sprite} alt="" width="40" height="40" className="search__sprite"/>
+              <span className="search__number">{formatPokedexNumber(pokemon.pokedexNumber)}</span>
+              <span className="search__name">{formatName(pokemon.name)}</span>
             </li>
           ))}
         </ul>
       )}
 
-      {/*Mensaje cuando no hay resultados*/}
-      {showSuggestions && suggestions.length === 0 && searchTerm.length >= 2 && !isLoading && (
-        <div className="no-results">
-          No se encontraron pokémon con "{searchTerm}"
-        </div>
+      {showNoResults && (
+        <p className="search__message">No se encontraron Pokémon con "{searchTerm}"</p>
+      )}
+
+      {error && (
+        <p className="search__message search__message--error" role="alert">
+          {error}
+        </p> 
       )}
     </div>
   )

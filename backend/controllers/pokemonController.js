@@ -1,4 +1,5 @@
 const Pokemon = require('../models/Pokemon')
+const { getDefensiveMatchups } = require('../utils/typeEffectiveness')
 
 // ============================================
 // CONTROLADOR: BUSCAR POKÉMON (AUTOCOMPLETADO)
@@ -95,12 +96,7 @@ exports.getPokemonDetails = async (req, res) => {
 
     //Buscar al pokemon
     //$regex con ^ y $: busqueda exacta pero case-insensitive
-    const pokemon = await Pokemon.findOne({
-      name: {
-        $regex: `^${name}`,
-        $options: 'i'
-      }
-    })
+        const pokemon = await Pokemon.findOne({ name: name.toLowerCase() })
 
     //Si no existe devuelvo 404
     if (!pokemon) {
@@ -114,7 +110,10 @@ exports.getPokemonDetails = async (req, res) => {
     console.log(`✅ Encontrado: ${pokemon.displayName} (#${pokemon.pokedexNumber})`)
 
     //Enviar respuesta con todos los datos
-    res.json(pokemon)
+        res.json({
+      ...pokemon.toJSON(),
+      defensiveMatchups: getDefensiveMatchups(pokemon.types),
+    })
 
   } catch (error) {
     console.error('❌ Error en getPokemonDetails:', error)

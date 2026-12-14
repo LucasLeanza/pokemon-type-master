@@ -1,303 +1,43 @@
-/* 
-============================================
-IMPORTS DE FUENTES
-============================================ 
-*/
+/* ESTRUCTURA DE LA PAGINA */
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
-
-/*
-============================================
-VARIABLES GLOBALES - TEMA MASTER BALL
-============================================
-*/
-:root {
-  /* Colores Master Ball */
-  --primary: #663399;
-  --primary-light: #8B5FC7;
-  --primary-dark: #552288;
-  --secondary: #ffcb05;
-  --accent: #E91E8C;
-  --accent-light: #A77FDB;
-  --success: #51cf66;
-  --warning: #ffd93d;
-
-  /*Gradientes Master Ball*/
-  --gradient-primary: linear-gradient(135deg, #663399 0%, #8B5FC7 50%, #A77FDB 100%);
-  --gradient-card: linear-gradient(135deg, #F5F0FF 0%, #E8DCFF 100%);
-  --gradient-pokemon: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-
-  /*Sombras*/
-  --shadow-sm: 0 2px 8px rgba(102, 51, 153, 0.15);
-  --shadow-md: 0 4px 16px rgba(102, 51, 153, 0.2);
-  --shadow-lg: 0 10px 40px rgba(102, 51, 153, 0.25);
-  --shadow-xl: 0 20px 60px rgba(102, 51, 153, 0.3);
-
-  /*Bordes*/
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
-
-  /* Espaciado */
-  --spacing-xs: 8px;
-  --spacing-sm: 16px;
-  --spacing-md: 24px;
-  --spacing-lg: 32px;
-  --spacing-xl: 48px;
-}
-
-/* 
-============================================
-VARIABLES GLOBALES
-============================================ 
-*/
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* 
-============================================
-CONTENEDOR PRINCIPAL
-============================================ 
-*/
 .app {
+  max-width: 1392px;
   min-height: 100vh;
-  background: var(--gradient-primary);
-  background-attachment: fixed;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6) var(--space-6);
   display: flex;
   flex-direction: column;
-  position: relative;
-  overflow-x: hidden;
+  gap: var(--space-4);
 }
 
-/*Decoración de fondo animada - Master Ball glow*/
-.app::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  right: -10%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(233, 30, 140, 0.15) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: float 20s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  33% {
-    transform: translate(30px, -30px) rotate(120deg);
-  }
-  66% {
-    transform: translate(-20px, 20px) rotate(240deg);
-  }
-}
-
-/* 
-============================================
-HEADER
-============================================ 
-*/
-.app-header {
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(10px);
-  padding: var(--spacing-lg) var var(--spacing-md);
-  text-align: center;
-  box-shadow: var(--shadow-lg);
-  position: relative;
-  z-index: 100;
-  border-bottom: 3px solid var(--secondary);
-}
-
-.header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.app-title {
-  font-size: 56px;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  letter-spacing: -1px;
-}
-
-.pokeball-icon {
-  height: 60px;
-  width: 60px;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
-  animation: float-smooth 4s ease-in-out infinite;
-}
-
-@keyframes float-smooth {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(3deg);
-  }
-}
-
-.app-subtitle {
-  font-size: 20px;
-  color: #666;
-  font-weight: 500;
-}
-
-/* 
-============================================
-CONTENIDO PRINCIPAL
-============================================ 
-*/
+/*El main ocupa todo el alto sobrante: empuja el footer al fondo */
 .app-main {
   flex: 1;
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
-  padding: var(--spacing-xl) var(--spacing-md);
-  position: relative;
-  z-index: 10;
 }
 
-.search-section {
-  margin-bottom: var(--spacing-xl);
-  animation: slideDown 0.8s ease;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-30px)
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.profile-section {
-  animation: slideUp 0.8s ease 0.2s backwards;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 
-============================================
-PIE DE PAGINA
-============================================ 
-*/
 .app-footer {
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(10px);
-  padding: var(--spacing-md);
-  text-align: center;
-  color: #666;
-  font-size: 14px;
-  box-shadow: 0 -4 20px rgba(0,0,0,0.1);
-  position: relative;
-  z-index: 100;
-  border-top: 3px solid var(--secondary);
-}
-
-.app-footer p {
-  margin: 5px 0;
-}
-
-.app-footer a {
-  color: var(--primary);
-  text-decoration: none;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.app-footer a::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--primary);
-  transition: width 0.3s ease;
-}
-
-.app-footer a:hover::after {
-  width: 100%;
-}
-
-.footer-note {
-  color: #999;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
-/* 
-============================================
-RESPONSIVE
-============================================ 
-*/
-@media (max-width: 768px) {
-  .app-title {
-    font-size: 36px;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .pokeball-icon {
-    font-size: 36px;
-  }
-
-  .app-subtitle {
-    font-size: 16px;
-  }
-
-  .app-main {
-    padding: var(--spacing-lg) var(--spacing-sm);
-  }
-
-  .app-header {
-    padding: var(--spacing-md) var(--spacing-sm);
-  }
+.app-footer p {
+  margin: 0;
 }
 
-@media (max-width: 480px) {
-  .app-title {
-    font-size: 28px;
-  }
+.app-footer a {
+  color: var(--text);
+}
 
-  .app-subtitle {
-    font-size: 14px;
-  }
+/*En pantallas chicas menos aire a los costados */
 
-  .app::before,
-  .app::after {
-    display: none;
+@media (max-width: 600px) {
+  .app {
+    padding: var(--space-3);
   }
 }

@@ -1,0 +1,57 @@
+// Colores de cada tipo, los mismos que usan los juegos
+const TYPE_COLORS = {
+  normal: '#A8A878',
+  fire: '#F08030',
+  water: '#6890F0',
+  electric: '#F8D030',
+  grass: '#78C850',
+  ice: '#98D8D8',
+  fighting: '#C03028',
+  poison: '#A040A0',
+  ground: '#E0C068',
+  flying: '#A890F0',
+  psychic: '#F85888',
+  bug: '#A8B820',
+  rock: '#B8A038',
+  ghost: '#705898',
+  dragon: '#7038F8',
+  dark: '#705848',
+  steel: '#B8B8D0',
+  fairy: '#EE99AC',
+}
+
+const TYPE_LABELS = {
+  normal: 'Normal',
+  fire: 'Fuego',
+  water: 'Agua',
+  electric: 'Eléctrico',
+  grass: 'Planta',
+  ice: 'Hielo',
+  fighting: 'Lucha',
+  poison: 'Veneno',
+  ground: 'Tierra',
+  flying: 'Volador',
+  psychic: 'Psíquico',
+  bug: 'Bicho',
+  rock: 'Roca',
+  ghost: 'Fantasma',
+  dragon: 'Dragón',
+  dark: 'Siniestro',
+  steel: 'Acero',
+  fairy: 'Hada',
+}
+
+// Tipos con color oscuro: necesitan texto blanco para que se lea
+const TYPES_WITH_LIGHT_TEXT = ['fighting', 'poison', 'ghost', 'dragon', 'dark']
+
+export function getTypeLabel(type) {
+  return TYPE_LABELS[type] || type
+}
+
+export function getTypeTextColor(type) {
+  return TYPES_WITH_LIGHT_TEXT.includes(type) ? '#ffffff' : '#121417'
+}
+
+export function getTypeColor(type) {
+  return TYPE_COLORS[type] || '#777'
+}

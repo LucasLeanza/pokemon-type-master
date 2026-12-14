@@ -1,292 +1,114 @@
-/* ============================================
-   SECCIÓN DE EVOLUCIONES
-   ============================================ */
-
-.evolution-section {
-  margin: 32px 0;
+.evolution,
+.evolution__members {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
 }
 
-.no-evolutions {
-  text-align: center;
-  color: #999;
-  font-style: italic;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 12px;
+.evolution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-/* ============================================
-   CADENA EVOLUTIVA
-   ============================================ */
-
-.evolution-chain {
+.evolution__stage {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding: 30px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  border-radius: 20px;
-  position: relative;
+  gap: var(--space-3);
 }
 
-/* ============================================
-   TARJETA DE POKÉMON EN LA CADENA
-   ============================================ */
+.evolution__members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 
-.evolution-card {
+.evo-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.evo-card__sprite {
+  width: 48px;
+  height: 48px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+.evo-card__text {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 20px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  position: relative;
-  min-width: 140px;
 }
 
-.evolution-card.clickable {
-  cursor: pointer;
-}
-
-.evolution-card.clickable:hover {
-  transform: translateY(-8px) scale(1.05);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-}
-
-.evolution-card.current {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  transform: scale(1.1);
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
-}
-
-.evolution-card.current .evolution-number,
-.evolution-card.current .evolution-name {
-  color: white;
-}
-
-/* Badge "Actual" */
-.current-badge {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #ffcb05;
-  color: #333;
-  padding: 4px 12px;
-  border-radius: 12px;
+.evo-card__number {
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  color: var(--text-muted);
 }
 
-/* ============================================
-   SPRITE Y DATOS
-   ============================================ */
-
-.evolution-sprite {
-  width: 80px;
-  height: 80px;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
-  margin-bottom: 8px;
-}
-
-.evolution-number {
-  font-size: 12px;
-  color: #999;
-  font-weight: 700;
-  margin: 4px 0;
-}
-
-.evolution-name {
+.evo-card__name {
   font-size: 14px;
   font-weight: 600;
-  color: #333;
-  text-align: center;
+}
+
+.evo-card__method {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+button.evo-card {
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+button.evo-card:hover {
+  background: var(--surface-sunken);
+  border-color: var(--text-muted);
+}
+
+.evo-card--current {
+  border-color: var(--pokemon-color, var(--accent));
+  background: color-mix(in srgb, var(--pokemon-color, var(--accent)) 12%, transparent);
+}
+
+.evolution__arrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.evolution__empty {
   margin: 0;
-  text-transform: capitalize;
+  font-size: 14px;
+  color: var(--text-muted);
 }
 
-/* ============================================
-   FLECHA DE EVOLUCIÓN
-   ============================================ */
-
-.evolution-arrow {
-  font-size: 32px;
-  color: #667eea;
-  font-weight: bold;
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.2);
-    opacity: 1;
-  }
-}
-
-/* ============================================
-   ETAPAS EVOLUTIVAS
-   ============================================ */
-
-.evolution-stage {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.evolution-stage-group {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  align-items: center;
-}
-
-.evolution-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-/* ============================================
-   MÉTODO DE EVOLUCIÓN
-   ============================================ */
-
-.evolution-method {
-  font-size: 12px;
-  color: #666;
-  background: white;
-  padding: 6px 12px;
-  border-radius: 12px;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-/* ============================================
-   BADGE DE EVOLUCIÓN FINAL
-   ============================================ */
-
-.final-evolution-badge {
-  position: absolute;
-  bottom: -16px;
-  right: 20px;
-  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
-  color: #333;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
-}
-
-/* ============================================
-   MODO OSCURO - ULTRA BALL THEME
-   ============================================ */
-
-body.dark-mode .evolution-chain {
-  background: linear-gradient(135deg, #252525 0%, #2D2D2D 100%);
-  border: 1px solid rgba(244, 196, 48, 0.15);
-  box-shadow: 0 0 30px rgba(244, 196, 48, 0.1);
-}
-
-body.dark-mode .evolution-card {
-  background: #1C1C1C;
-  border: 1px solid #3A3A3A;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-}
-
-body.dark-mode .evolution-card:hover {
-  border-color: rgba(244, 196, 48, 0.3);
-  box-shadow: 0 8px 24px rgba(244, 196, 48, 0.2);
-}
-
-body.dark-mode .evolution-card.current {
-  background: linear-gradient(135deg, #F4C430 0%, #FFD700 50%, #FFA500 100%);
-  border: 2px solid #FFD700;
-  box-shadow: 0 8px 24px rgba(244, 196, 48, 0.5);
-}
-
-body.dark-mode .evolution-card.current .evolution-number,
-body.dark-mode .evolution-card.current .evolution-name {
-  color: #1A1A1A;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-body.dark-mode .evolution-name {
-  color: var(--text-primary);
-}
-
-body.dark-mode .evolution-number {
-  color: var(--text-secondary);
-}
-
-body.dark-mode .evolution-method {
-  background: #252525;
-  color: var(--ultra-yellow);
-  border: 1px solid rgba(244, 196, 48, 0.2);
-}
-
-body.dark-mode .evolution-arrow {
-  color: var(--ultra-yellow);
-  filter: drop-shadow(0 0 8px rgba(244, 196, 48, 0.4));
-}
-
-body.dark-mode .no-evolutions {
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  border: 1px solid #3A3A3A;
-}
-
-body.dark-mode .current-badge {
-  background: linear-gradient(135deg, #F4C430 0%, #FFD700 100%);
-  color: #1A1A1A;
-  box-shadow: 0 2px 8px rgba(244, 196, 48, 0.4);
-}
-
-body.dark-mode .final-evolution-badge {
-  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-  color: #1A1A1A;
-  box-shadow: 0 4px 12px rgba(244, 196, 48, 0.5);
-}
-
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-
-@media (max-width: 768px) {
-  .evolution-chain {
+@media (max-width: 600px) {
+  .evolution,
+  .evolution__stage {
     flex-direction: column;
-    padding: 20px;
+    align-items: stretch;
   }
 
-  .evolution-arrow {
+  .evolution__members {
+    flex-direction: column;
+  }
+
+  .evolution__arrow {
+    align-self: center;
     transform: rotate(90deg);
-    font-size: 24px;
   }
 
-  .evolution-card {
-    min-width: 120px;
-  }
-
-  .evolution-sprite {
-    width: 64px;
-    height: 64px;
-  }
-
-  .final-evolution-badge {
-    position: static;
-    margin-top: 16px;
+    .evo-card {
+    width: 100%;
   }
 }

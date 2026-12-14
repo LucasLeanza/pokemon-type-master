@@ -240,6 +240,69 @@ function calculateOffensiveEffectiveness(pokemonTypes) {
 }
 
 // ============================================
+// FUNCIÓN: MULTIPLICADORES DEFENSIVOS
+// ============================================
+/**
+ * Calcula cuánto daño recibe un Pokémon de cada tipo de ataque.
+ *
+ * @param {Array<string>} pokemonTypes
+ * @returns {Object} Ej. para ['fire', 'flying']:
+ *   { rock: 4, water: 2, grass: 0.25, ground: 0, normal: 1, ... }
+ */
+
+function getDefensiveMultipliers(pokemonTypes) {
+  const multipliers = {}
+
+  // Todos arrancan neutros (x1)
+  Object.keys(DEFENSIVE_CHART).forEach((type) =>{
+    multipliers[type] = 1
+  })
+
+  //Cada tipo del Pokémon multiplica sobre lo anterior
+  pokemonTypes.forEach((pokemonType) => {
+    const defenseData = DEFENSIVE_CHART[pokemonType]
+    if (!defenseData) return
+
+    defenseData.weakTo.forEach((attackType) => {
+      multipliers[attackType] *= 2
+    })
+    defenseData.resistantTo.forEach((attackType) => {
+      multipliers[attackType] *= 0.5
+    })
+    defenseData.immuneTo.forEach((attackType) => {
+      multipliers[attackType] = 0
+    })
+  })
+
+  return multipliers
+}
+
+// Orden en que se muestran los grupos: de peor a mejor para el Pokémon
+const MULTIPLIER_ORDER = [4, 2, 0.5, 0.25, 0]
+
+/**
+ * Agrupa los tipos de ataque según el daño que le hacen al Pokémon.
+ * Omite los neutros (x1) y los grupos vacíos.
+ *
+ * @returns {Array} Ej. para Charizard:
+ *   [
+ *     { multiplier: 4, types: ['rock'] },
+ *     { multiplier: 2, types: ['water', 'electric'] },
+ *     ...
+ *   ]
+ */
+function getDefensiveMatchups(pokemonTypes) {
+  const multipliers = getDefensiveMultipliers(pokemonTypes)
+
+  return MULTIPLIER_ORDER
+    .map((multiplier) => ({
+      multiplier,
+      types: Object.keys(multipliers).filter((type) => multipliers[type] === multiplier),
+    }))
+    .filter((group) => group.types.length > 0)
+}
+
+// ============================================
 // FUNCIÓN: CALCULAR EFECTIVIDAD DEFENSIVA
 // ============================================
 
@@ -261,35 +324,7 @@ function calculateOffensiveEffectiveness(pokemonTypes) {
  */
 
 function calculateDefensiveEffectiveness(pokemonTypes) {
-  //Mapa para acumular multiplicadores
-  const typeMultipliers = {}
-
-  //Inicializar todos los tipos con multiplicador 1 (neutral)
-  Object.keys(DEFENSIVE_CHART).forEach(type => {
-    typeMultipliers[type] = 1;
-  })
-
-  //Calcular multiplicadores para cada tipo del Pokémon
-  pokemonTypes.forEach(pokemonType => {
-    const defenseData = DEFENSIVE_CHART[pokemonType]
-
-    if (defenseData) {
-      //Multiplicar por 2 los tipos a los que es debil
-      defenseData.weakTo.forEach(attackType => {
-        typeMultipliers[attackType] *= 2;
-      })
-
-      //Multiplicar por 0.5 los tipos a los que es resistente
-      defenseData.resistantTo.forEach(attackType => {
-        typeMultipliers[attackType] *= 0.5;
-      })
-
-      //Multiplicar por 0 los tipos a los que es inmune
-      defenseData.immuneTo.forEach(attackType => {
-        typeMultipliers[attackType] = 0
-      })
-    }
-  })
+  const typeMultipliers = getDefensiveMultipliers(pokemonTypes)
 
   //Clasificar tipos segun el multiplicador final
   const weakTo = []
@@ -385,5 +420,6 @@ module.exports = {
   calculateTypeRelations,
   calculateOffensiveEffectiveness,
   calculateDefensiveEffectiveness,
-  getTypeColor
+  getTypeColor,
+  getDefensiveMatchups
 }
