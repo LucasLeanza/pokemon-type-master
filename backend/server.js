@@ -12,8 +12,18 @@ const app = express();
 // 2. MIDDLEWARES
 // ============================================
 
+// FRONTEND_URL puede tener varias URLs separadas por coma
+// Ej: https://mi-app.vercel.app,http://localhost:5173
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map(url => url.trim().replace(/\/$/, ''));
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Permitir requests sin origin (curl, monitores de uptime, Postman)
+    // Si el origen no está en la lista, no se manda el header y el navegador bloquea
+    callback(null, !origin || allowedOrigins.includes(origin));
+  },
   credentials: true
 }));
 
@@ -30,7 +40,14 @@ app.use((req, res, next) => {
 // 3. CONECTAR A MONGODB
 // ============================================
 
-mongoose.connect(process.env.MONGODB_URI)
+if (!process.env.MONGODB_URI) {
+  console.error('❌ Falta la variable de entorno MONGODB_URI');
+  process.exit(1);
+}
+
+mongoose.connect(process.env.MONGODB_URI, {
+  serverSelectionTimeoutMS: 10000
+})
   .then(() => {
     console.log('✅ Conectado exitosamente a MongoDB');
     console.log(`📊 Base de datos: ${mongoose.connection.name}`);
@@ -53,9 +70,28 @@ app.get('/', (req, res) => {
       details: 'GET /api/pokemon/:name',
       byType: 'GET /api/pokemon/type/:type',
       all: 'GET /api/pokemon',
-      random: 'GET /api/pokemon/random'
+      random: 'GET /api/pokemon/random',
+      health: 'GET /health'
     }
   });
+});
+
+// ============================================
+// 4.1 HEALTH CHECK (para monitores de uptime)
+// ============================================
+
+/**
+ * GET /health
+ * Lo usa UptimeRobot (o similar) para pegarle cada 5 minutos
+ * y que Render no duerma el servidor. También hace ping a Atlas.
+ */
+app.get('/health', async (req, res) => {
+  try {
+    await mongoose.connection.db.admin().ping();
+    res.json({ status: 'ok', db: 'connected', uptime: Math.round(process.uptime()) });
+  } catch (error) {
+    res.status(503).json({ status: 'error', db: 'disconnected' });
+  }
 });
 
 // ============================================
@@ -89,5 +125,5 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
   console.log(`📝 Entorno: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`🌐 Frontend esperado en: http://localhost:5173`);
+  console.log(`🌐 Orígenes permitidos: ${allowedOrigins.join(', ')}`);
 });

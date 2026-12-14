@@ -8,13 +8,14 @@ import axios from 'axios'
 //   }
 // })
 
+// VITE_API_URL se configura en Vercel (Settings > Environment Variables)
 const baseURL = import.meta.env.PROD
-  ? 'https://pokemon-learning-app.onrender.com/api'
+  ? (import.meta.env.VITE_API_URL || 'https://pokemon-learning-app.onrender.com/api')
   : '/api'
 
   const api = axios.create({
     baseURL: baseURL,
-    timeout: 10000,
+    timeout: 60000, // Render free puede tardar hasta ~50s en despertar
     headers: {
       'Content-Type': 'application/json'
     }

@@ -191,12 +191,11 @@ pokemonSchema.statics.findByPokedexRange = function (start, end) {
  */
 
 //Middleware pre-save
-pokemonSchema.pre('save', function(next) {
+// En Mongoose 9 los pre middleware ya no reciben next()
+pokemonSchema.pre('save', function() {
   this.name = this.name.toLowerCase()
 
   console.log(`💾 Guardando pokémon: ${this.displayName} (#${this.pokedexNumber})`)
-
-  next()
 })
 
 //Middleware post-save

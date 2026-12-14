@@ -4,7 +4,9 @@ require('dotenv').config();
 async function testConnection() {
   try {
     console.log('🔄 Intentando conectar a MongoDB...');
-    console.log(`📍 URI: ${process.env.MONGODB_URI}`);
+    // Ocultar usuario y contraseña al loguear la URI
+    const safeUri = (process.env.MONGODB_URI || '').replace(/\/\/[^@]+@/, '//***:***@');
+    console.log(`📍 URI: ${safeUri}`);
     
     await mongoose.connect(process.env.MONGODB_URI);
     
