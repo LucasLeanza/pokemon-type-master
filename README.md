@@ -8,12 +8,11 @@ A full-stack MERN dashboard for learning Pokémon type matchups. Search any of t
 
 ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png)
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/dashboard-light.png" alt="Dashboard in light mode"></td>
-    <td><img src="docs/screenshots/mobile.png" alt="Mobile layout" width="260"></td>
-  </tr>
-</table>
+<p>
+  <img src="docs/screenshots/dashboard-light.png" alt="Dashboard in light mode" width="68%">
+  &nbsp;
+  <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="28%">
+</p>
 
 ## Features
 
